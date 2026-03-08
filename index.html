@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Zabbix WorkFlow</title>
+    <link rel="stylesheet" href="/src/style.css" />
+</head>
+
+<body>
+    <div class="topbar">
+        <div class="logo">
+            <div class="logo-icon"
+                style="background:linear-gradient(135deg,#d40000,#ff6600);box-shadow:0 0 16px rgba(212,0,0,0.4);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z" fill="white" opacity="0.95" />
+                    <path d="M2 17l10 5 10-5" stroke="white" stroke-width="2" stroke-linecap="round" fill="none"
+                        opacity="0.7" />
+                    <path d="M2 12l10 5 10-5" stroke="white" stroke-width="2" stroke-linecap="round" fill="none" />
+                </svg>
+            </div>
+            <div style="display:flex;flex-direction:column;line-height:1.1;">
+                <span class="logo-text"
+                    style="background:linear-gradient(135deg,#ff4444,#ff8800);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:14px;letter-spacing:1px;">ZABBIX</span>
+                <span
+                    style="font-family:'Syne',sans-serif;font-weight:600;font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;">WorkFlow</span>
+            </div>
+        </div>
+        <div class="flow-name">Auto-Remediacao &middot; Producao</div>
+        <span class="version-badge">v3.2</span>
+        <div class="topbar-spacer"></div>
+        <div class="status-pill">
+            <div class="status-dot"></div>Zabbix 7.0 &middot; Conectado
+        </div>
+        <button class="btn btn-ghost" id="btnLiveMode"><span id="liveModeIcon">&#9654;</span> <span
+                id="liveModeText">Live</span></button>
+        <button class="btn btn-ghost" id="btnSave">&#128190; Salvar</button>
+        <button class="btn btn-ghost" id="btnMockup" onclick="window.toggleSimulation()"
+            title="Simular dados reais">&#128142; Mockup Mode</button>
+        <button class="btn btn-ai-builder" id="btnAiBuilder" title="Gerar fluxo com IA">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="flex-shrink:0">
+                <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" fill="currentColor" />
+            </svg>
+            Gerar com IA
+        </button>
+        <button class="btn btn-primary" id="btnRunFlow">&#9889; Executar</button>
+    </div>
+
+    <div class="main">
+        <div class="sidebar-left">
+            <div class="sidebar-section">
+                <div class="sidebar-title">Buscar Nos</div>
+                <input class="search-input" id="searchNodes" placeholder="ex: trigger, webhook...">
+            </div>
+            <div class="node-palette" id="nodePalette">
+                <div class="palette-group">
+                    <div class="palette-group-title">Infraestrutura</div>
+                    <div class="palette-node" data-type="host">
+                        <div class="palette-node-icon nt-host" style="color:var(--accent)">&#128421;</div>
+                        <div class="palette-node-info">
+                            <div class="palette-node-name">Host</div>
+                            <div class="palette-node-desc">Servidor monitorado</div>
+                        </div>
+                    </div>
+                    <div class="palette-node" data-type="item">
+                        <div class="palette-node-icon nt-host" style="color:var(--accent)">&#128202;</div>
+                        <div class="palette-node-info">
+                            <div class="palette-node-name">Item</div>
+                            <div class="palette-node-desc">Metrica coletada</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="palette-group">
+                    <div class="palette-group-title">Deteccao</div>
+                    <div class="palette-node" data-type="trigger">
+                        <div class="palette-node-icon nt-trigger" style="color:var(--red)">&#9889;</div>
+                        <div class="palette-node-info">
+                            <div class="palette-node-name">Trigger</div>
+                            <div class="palette-node-desc">Condicao de disparo</div>
+                        </div>
+                    </div>
+                    <div class="palette-node" data-type="condition">
+                        <div class="palette-node-icon nt-condition" style="color:var(--pink)">&#128256;</div>
+                        <div class="palette-node-info">
+                            <div class="palette-node-name">Condicao</div>
+                            <div class="palette-node-desc">Bifurcacao if/else</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="palette-group">
+                    <div class="palette-group-title">Acao</div>
+                    <div class="palette-node" data-type="script">
+                        <div class="palette-node-icon nt-script" style="color:var(--yellow)">&#128220;</div>
+                        <div class="palette-node-info">
+                            <div class="palette-node-name">Script Remoto</div>
+                            <div class="palette-node-desc">Executar no host</div>
+                        </div>
+                    </div>
+                    <div class="palette-node" data-type="webhook">
+                        <div class="palette-node-icon nt-webhook" style="color:var(--green)">&#128279;</div>
+                        <div class="palette-node-info">
+                            <div class="palette-node-name">Webhook</div>
+                            <div class="palette-node-desc">Chamar endpoint</div>
+                        </div>
+                    </div>
+                    <div class="palette-node" data-type="notify">
+                        <div class="palette-node-icon nt-notify" style="color:var(--cyan)">&#128276;</div>
+                        <div class="palette-node-info">
+                            <div class="palette-node-name">Notificar</div>
+                            <div class="palette-node-desc">Slack / Teams / Email</div>
+                        </div>
+                    </div>
+                    <div class="palette-node" data-type="action">
+                        <div class="palette-node-icon nt-action" style="color:var(--accent2)">&#9881;</div>
+                        <div class="palette-node-info">
+                            <div class="palette-node-name">Acao Zabbix</div>
+                            <div class="palette-node-desc">Acknowledge / Close</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+            <svg id="connections-svg"></svg>
+            <div id="canvas"></div>
+            <div class="canvas-toolbar">
+                <button class="toolbar-btn active" id="toolSelect" title="Selecionar">&#9635;</button>
+                <button class="toolbar-btn" id="toolPan" title="Pan">&#9995;</button>
+                <div class="toolbar-sep"></div>
+                <button class="toolbar-btn" id="zoomOut">&#8722;</button>
+                <span class="zoom-display" id="zoomDisplay">100%</span>
+                <button class="toolbar-btn" id="zoomIn">+</button>
+                <button class="toolbar-btn" id="zoomReset" title="Reset zoom">&#8857;</button>
+                <div class="toolbar-sep"></div>
+                <button class="toolbar-btn" id="btnAutoLayout" title="Auto-layout">&#10783;</button>
+                <button class="toolbar-btn" id="btnCollapseAll" title="Recolher todos">&#8863;</button>
+                <button class="toolbar-btn" id="btnClearCanvas" title="Limpar canvas">&#128465;</button>
+            </div>
+            <div class="minimap"><canvas id="minimapCanvas" width="320" height="200"></canvas></div>
+        </div>
+
+        <div class="sidebar-right collapsed" id="sidebarRight">
+            <div class="panel-header">
+                <div class="panel-node-icon nt-trigger" style="color:var(--red)" id="panelIcon">&#9889;</div>
+                <div>
+                    <div class="panel-node-title" id="panelTitle">CPU Alta</div>
+                    <div class="panel-node-type" id="panelType">Trigger &middot; Config</div>
+                </div>
+                <button class="panel-close" id="btnClosePanel">&#215;</button>
+            </div>
+            <div class="panel-tabs">
+                <div class="panel-tab active" data-tab="config">Config</div>
+                <div class="panel-tab" data-tab="metrics">Metricas</div>
+                <div class="panel-tab" data-tab="logs">Logs</div>
+                <div class="panel-tab" data-tab="ai" style="color:#ff6600">&#129302; IA</div>
+            </div>
+            <div class="panel-content">
+                <div class="panel-tab-content active" id="tab-config">
+                    <div class="field-group">
+                        <div class="field-label">Nome do No</div><input class="field-input" id="cfgName"
+                            value="CPU Alta">
+                    </div>
+                    <div class="field-group">
+                        <div class="field-label">Expressao</div><input class="field-input"
+                            value="last(/host/cpu.util)&gt;90">
+                    </div>
+                    <div class="field-group">
+                        <div class="field-label">Severidade</div>
+                        <select class="field-select field-input">
+                            <option>Nao classificado</option>
+                            <option>Informacao</option>
+                            <option>Aviso</option>
+                            <option selected>Medio</option>
+                            <option>Alto</option>
+                            <option>Desastre</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <div class="field-label">Tempo minimo</div><input class="field-input" value="5m">
+                    </div>
+                    <div style="display:flex;gap:8px;margin-top:8px">
+                        <button class="btn btn-ghost" id="btnTestConfig" style="flex:1;justify-content:center">&#129514;
+                            Testar</button>
+                        <button class="btn btn-primary" id="btnSaveConfig"
+                            style="flex:1;justify-content:center">&#128190; Salvar</button>
+                    </div>
+                </div>
+                <div class="panel-tab-content" id="tab-metrics" style="display:none;padding:0;">
+                    <div id="metricsWrap"></div>
+                </div>
+                <div class="panel-tab-content" id="tab-logs" style="display:none;padding:0;">
+                    <div class="log-toolbar">
+                        <input class="log-filter-input" id="logFilterText" placeholder="&#128269; Filtrar mensagem...">
+                        <div class="log-filter-chips" id="logFilterChips">
+                            <span class="log-chip active" data-level="ALL">Todos</span>
+                            <span class="log-chip" data-level="ERR" style="color:var(--red)">Erro</span>
+                            <span class="log-chip" data-level="WARN" style="color:var(--orange)">Aviso</span>
+                            <span class="log-chip" data-level="OK" style="color:var(--green)">OK</span>
+                            <span class="log-chip" data-level="INFO" style="color:var(--accent)">Info</span>
+                        </div>
+                        <div class="log-toolbar-row">
+                            <span class="log-count" id="logCount">0 entradas</span>
+                            <button class="log-btn" id="logStreamBtn">&#9654; Stream</button>
+                            <button class="log-btn" id="btnClearLogs">&#128465; Limpar</button>
+                        </div>
+                    </div>
+                    <div class="log-list" id="logList"></div>
+                </div>
+                <div class="panel-tab-content" id="tab-ai" style="display:none;">
+                    <div id="ai-chat-wrap"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI FLOW BUILDER MODAL -->
+    <div class="aib-overlay" id="aibOverlay"></div>
+    <div class="aib-modal" id="aibModal">
+        <div class="aib-header">
+            <div class="aib-header-left">
+                <div class="aib-icon">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z" fill="#fff" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="aib-title">AI Flow Builder</div>
+                    <div class="aib-subtitle">Descreva o fluxo em linguagem natural</div>
+                </div>
+            </div>
+            <button class="aib-close" id="btnCloseAiBuilder">&#215;</button>
+        </div>
+        <div class="aib-body">
+            <div class="aib-left">
+                <div class="aib-prompt-label">O que você quer monitorar e automatizar?</div>
+                <textarea class="aib-textarea" id="aibPrompt"
+                    placeholder="Ex: Monitorar CPU e memoria do servidor web..."></textarea>
+                <div class="aib-examples-label">&#9889; Exemplos rápidos</div>
+                <div class="aib-chips" id="aibExampleChips">
+                    <div class="aib-chip">Auto-remediacao de CPU com fallback para Slack</div>
+                    <div class="aib-chip">Disco critico: limpar logs e notificar ops</div>
+                    <div class="aib-chip">Monitorar servico nginx, reiniciar se cair</div>
+                    <div class="aib-chip">Alerta de memoria com escalada para PagerDuty</div>
+                    <div class="aib-chip">Pipeline de incidente P1: detectar, notificar, remediar</div>
+                    <div class="aib-chip">Backup automatico ao detectar mudanca critica</div>
+                </div>
+                <div class="aib-options">
+                    <div class="aib-opt-title">Opções</div>
+                    <div class="aib-opt-row">
+                        <label class="aib-opt"><input type="checkbox" id="aibOptAnomaly" checked> <span>Incluir nó de
+                                anomalia preditiva</span></label>
+                        <label class="aib-opt"><input type="checkbox" id="aibOptEscalate" checked> <span>Adicionar
+                                escalada automática</span></label>
+                        <label class="aib-opt"><input type="checkbox" id="aibOptAppend"> <span>Adicionar ao canvas
+                                existente</span></label>
+                    </div>
+                </div>
+                <button class="aib-generate-btn" id="aibGenerateBtn">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                        <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"
+                            fill="currentColor" />
+                    </svg>
+                    Gerar Fluxo
+                </button>
+            </div>
+            <div class="aib-right">
+                <div class="aib-preview-header">
+                    <span class="aib-preview-title">Prévia do Fluxo</span>
+                    <div class="aib-preview-badges" id="aibBadges"></div>
+                </div>
+                <div class="aib-preview-area" id="aibPreview">
+                    <div class="aib-idle-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" opacity=".2">
+                            <path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 17l-6.2 4.3 2.4-7.4L2 9.4h7.6z"
+                                fill="var(--accent)" />
+                        </svg>
+                        <div style="color:var(--text3);font-size:11px;margin-top:12px;">Descreva o fluxo e clique em
+                            Gerar</div>
+                    </div>
+                </div>
+                <div class="aib-actions" id="aibActions" style="display:none">
+                    <button class="aib-action-btn aib-action-secondary" id="btnRegenerateAiFlow">&#8635;
+                        Regenerar</button>
+                    <button class="aib-action-btn aib-action-primary" id="btnApplyAiFlow">&#10003; Aplicar no
+                        Canvas</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notif-container" id="notifContainer"></div>
+    <div id="node-tooltip" class="node-tooltip">
+        <div class="tooltip-title">Host Name</div>
+        <div class="tooltip-msg" style="font-size:9px;opacity:0.6">Node Type</div>
+        <div class="tooltip-status">OK</div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
